@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/prisma/db";
 import { updateLeadSchema } from "@/lib/validation";
 import { calculateCommissionForStatus } from "@/lib/commission";
 
@@ -15,7 +15,7 @@ export async function PATCH(
 
   try {
     const { id } = await context.params;
-    const existing = await prisma.lead.findUnique({ where: { id } });
+    const existing = await db.orm.Lead.where({ id }).first();
     if (!existing) {
       return NextResponse.json(
         { ok: false, error: "Lead não encontrado." },
@@ -60,18 +60,15 @@ export async function PATCH(
       nextClosedValueCents
     );
 
-    const updated = await prisma.lead.update({
-      where: { id },
-      data: {
-        status: nextStatus,
-        closedValueCents: nextClosedValueCents,
-        commissionCents: nextCommissionCents,
-        commissionStatus: parsed.data.commissionStatus ?? existing.commissionStatus,
-        internalNotes:
-          parsed.data.internalNotes !== undefined
-            ? parsed.data.internalNotes
-            : existing.internalNotes,
-      },
+    const updated = await db.orm.Lead.where({ id }).update({
+      status: nextStatus,
+      closedValueCents: nextClosedValueCents,
+      commissionCents: nextCommissionCents,
+      commissionStatus: parsed.data.commissionStatus ?? existing.commissionStatus,
+      internalNotes:
+        parsed.data.internalNotes !== undefined
+          ? parsed.data.internalNotes
+          : existing.internalNotes,
     });
 
     return NextResponse.json({ ok: true, lead: updated });

@@ -6,7 +6,7 @@
 
 ## Summary
 
-Aplicação web full-stack em **Next.js (App Router) + TypeScript + Tailwind CSS + Prisma (SQLite/PostgreSQL)** composta por:
+Aplicação web full-stack em **Next.js (App Router) + TypeScript + Tailwind CSS + Prisma ORM 8 (`@prisma/orm-sqlite`)** composta por:
 1. **Landing Page Mobile-First** fiel à identidade visual do `@drink_dos_sonhos010` (Fernanda e Zé Luis), exibindo cardápio de drinks, serviços de equipe e pacotes (**Apenas Drinks — R$ 849,00** vs. **Drinks + Equipe — Sob negociação**).
 2. **Fluxo de Orçamento com Persistência Obrigatória (`POST /api/leads`)**: captura Nome, WhatsApp, Tipo de Evento, Data futura, Bairro/Cidade, Qtd. de convidados e Pacote, aplica proteção anti-spam (honeypot + rate-limit) e notificação opcional assíncrona, e só então libera o redirecionamento para o WhatsApp `(21) 99470-1146` (padrão) ou `(21) 98235-5349` (secundário) com mensagem natural sem código nem menção à comissão.
 3. **Painel Administrativo Privado (`/admin`)**: protegido por sessão HMAC-SHA256, permitindo filtrar leads, sinalizar possíveis duplicados, registrar valores fechados, calcular automaticamente a **comissão de 5%** com precisão em centavos e exportar CSV.
@@ -15,9 +15,9 @@ Aplicação web full-stack em **Next.js (App Router) + TypeScript + Tailwind CSS
 
 **Language/Version**: TypeScript 5.x + Node.js 24 (`v24.18.0`)
 
-**Primary Dependencies**: Next.js 15+ (App Router), React 19, Tailwind CSS, Prisma ORM, Zod, Lucide React
+**Primary Dependencies**: Next.js 15+ (App Router), React 19, Tailwind CSS, Prisma ORM 8 (`prisma` + `@prisma/orm-sqlite`), Zod, Lucide React
 
-**Storage**: SQLite (`file:./dev.db`) via Prisma ORM em desenvolvimento; schema compatível com PostgreSQL (Supabase/Neon) em produção
+**Storage**: SQLite (`./prisma/dev.db`) via `@prisma/orm-sqlite` (driver nativo `node:sqlite` do Node 24) com contrato em `src/prisma/contract.prisma` e `prisma.config.ts`
 
 **Testing**: Vitest (testes unitários de regras de negócio: cálculo de comissão 5%, validação Zod, detecção de duplicidade, rate limiter e gerador de URL WhatsApp)
 
@@ -64,8 +64,7 @@ specs/001-drink-dos-sonhos/
 ### Source Code (repository root)
 
 ```text
-prisma/
-└── schema.prisma                # Modelo Lead e enums (PackageType, LeadStatus, CommissionStatus)
+prisma.config.ts                 # Configuração Prisma ORM 8 (contract + SQLite path)
 
 public/
 └── images/                      # Imagens provisórias organizadas para substituição futura
@@ -75,6 +74,11 @@ public/
     └── galeria-*.svg
 
 src/
+├── prisma/
+│   ├── contract.prisma          # Contrato de dados Prisma 8 (modelo Lead e índices)
+│   ├── contract.json            # Artefato emitido por `prisma contract emit`
+│   ├── contract.d.ts            # Tipagens emitidas por `prisma contract emit`
+│   └── db.ts                    # Cliente SQLite `@prisma/orm-sqlite/runtime` (`db.orm.Lead`)
 ├── app/
 │   ├── layout.tsx               # Fontes, metadata SEO e tema escuro global
 │   ├── page.tsx                 # Landing Page Drink dos Sonhos (Hero, Cardápio, Equipe, Preços, Galeria, Orçamento)

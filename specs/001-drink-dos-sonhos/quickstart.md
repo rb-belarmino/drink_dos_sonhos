@@ -5,17 +5,18 @@
 ## Prerequisites
 - Node.js 20+ (ambiente atual: `v24.18.0`) e npm (`12.0.2`).
 - Variáveis de ambiente em `.env` (baseadas em `.env.example`):
-  - `DATABASE_URL="file:./dev.db"`
+  - `DATABASE_URL="./prisma/dev.db"`
   - `ADMIN_PASSWORD` (senha do painel `/admin`)
   - `ADMIN_SESSION_SECRET` (chave secreta para assinatura HMAC do cookie)
   - `PARTNER_WEBHOOK_URL` *(opcional)* — URL para notificação assíncrona de novos leads
 
-## Setup & Run (Após Implementação)
+## Setup & Run (Prisma ORM 8)
 1. Instalar dependências: `npm install`
-2. Sincronizar banco SQLite: `npx prisma db push`
-3. Executar testes unitários: `npm test`
-4. Validar tipos e build: `npx tsc --noEmit && npm run build`
-5. Iniciar servidor local: `npm run dev`
+2. Emitir contrato Prisma 8: `npx prisma contract emit`
+3. Inicializar e assinar banco SQLite: `npx prisma db init --yes`
+4. Executar testes unitários: `npm test`
+5. Validar tipos e build: `npx tsc --noEmit && npm run build`
+6. Iniciar servidor local: `npm run dev`
 
 ## End-to-End Validation Scenarios
 

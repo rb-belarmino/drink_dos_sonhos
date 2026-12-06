@@ -37,7 +37,7 @@ Representa cada cliente que preencheu o formulário no site antes de ser redirec
 
 ---
 
-### 2. Enums
+### 2. Domínios de Valores (Validados na Aplicação e Armazenados como `String` no SQLite)
 
 - **`PackageType`**:
   - `APENAS_DRINKS` — Pacote Apenas Drinks (**R$ 849,00** = `84900` centavos)

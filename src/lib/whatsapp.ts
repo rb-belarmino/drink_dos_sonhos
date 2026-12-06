@@ -1,5 +1,3 @@
-import type { PackageType } from "@prisma/client";
-
 export const PRIMARY_WHATSAPP = "5521994701146";
 export const SECONDARY_WHATSAPP = "5521982355349";
 
@@ -9,7 +7,7 @@ export interface WhatsAppLeadSummary {
   eventDate: string;
   location: string;
   guestCount: number;
-  packageType: PackageType | "APENAS_DRINKS" | "DRINKS_E_EQUIPE";
+  packageType: "APENAS_DRINKS" | "DRINKS_E_EQUIPE";
   notes?: string;
 }
 

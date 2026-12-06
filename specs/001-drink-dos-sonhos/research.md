@@ -11,9 +11,9 @@
   - *Site estático (Vite/HTML) + Webhook/Google Sheets*: Rejeitado porque não oferece painel `/admin` autenticado com cálculo automático de 5%, sinalização de duplicados e exportação CSV controlada.
   - *Backend separado (Express/Fastify) + Frontend React*: Rejeitado por adicionar complexidade operacional desnecessária para a escala atual.
 
-### 2. Banco de Dados & ORM: Prisma + SQLite (dev) / PostgreSQL (prod)
-- **Decision**: Utilizar **Prisma ORM** com **SQLite** (`file:./dev.db`) para desenvolvimento local, mantendo o schema compatível com **PostgreSQL** (Supabase/Neon) para produção.
-- **Rationale**: Zero configuração externa para rodar e testar localmente, tipagem forte gerada automaticamente e migração direta para PostgreSQL alterando apenas o `provider` e `DATABASE_URL` no deploy.
+### 2. Banco de Dados & ORM: Prisma ORM 8 + `@prisma/orm-sqlite` (dev) / `@prisma/orm-postgres` (prod)
+- **Decision**: Utilizar **Prisma ORM 8** (`prisma@8.0.0-rc.40` + `@prisma/orm-sqlite@8.0.0-rc.28`) com driver nativo `node:sqlite` (`./prisma/dev.db`) para desenvolvimento local, usando contrato declarativo em `src/prisma/contract.prisma` e configuração em `prisma.config.ts`.
+- **Rationale**: Prisma 8 elimina o motor Rust legado e roda 100% em TypeScript com driver SQLite nativo do Node.js 24 (`node:sqlite`), emitindo artefatos tipados (`contract.json` + `contract.d.ts`) via `prisma contract emit` e permitindo troca direta para `@prisma/orm-postgres` em produção.
 - **Alternatives considered**:
   - *JSON em disco*: Rejeitado por risco de corrupção em escritas concorrentes e ausência de consultas indexadas para detecção de duplicidade.
 

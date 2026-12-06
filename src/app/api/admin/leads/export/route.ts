@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import type { LeadStatus, Prisma } from "@prisma/client";
 import { isAdminAuthenticated } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/prisma/db";
 
 const VALID_STATUSES = new Set<string>([
   "NOVO",
@@ -29,30 +28,23 @@ export async function GET(request: NextRequest) {
 
   const { searchParams } = new URL(request.url);
   const statusParam = searchParams.get("status");
-  const search = searchParams.get("search")?.trim();
+  const search = searchParams.get("search")?.trim().toLowerCase();
   const from = searchParams.get("from")?.trim();
   const to = searchParams.get("to")?.trim();
 
-  const where: Prisma.LeadWhereInput = {};
-  if (statusParam && statusParam !== "ALL" && VALID_STATUSES.has(statusParam)) {
-    where.status = statusParam as LeadStatus;
-  }
-  if (search) {
-    where.OR = [
-      { name: { contains: search } },
-      { whatsapp: { contains: search } },
-      { location: { contains: search } },
-    ];
-  }
-  if (from || to) {
-    where.createdAt = {};
-    if (from) where.createdAt.gte = new Date(`${from}T00:00:00.000Z`);
-    if (to) where.createdAt.lte = new Date(`${to}T23:59:59.999Z`);
-  }
+  const allLeads = await db.orm.Lead.orderBy((l) => l.createdAt.desc()).all();
 
-  const leads = await prisma.lead.findMany({
-    where,
-    orderBy: { createdAt: "desc" },
+  const leads = allLeads.filter((lead) => {
+    if (statusParam && statusParam !== "ALL" && VALID_STATUSES.has(statusParam)) {
+      if (lead.status !== statusParam) return false;
+    }
+    if (search) {
+      const hay = `${lead.name} ${lead.whatsapp} ${lead.location}`.toLowerCase();
+      if (!hay.includes(search)) return false;
+    }
+    if (from && lead.createdAt < new Date(`${from}T00:00:00.000Z`)) return false;
+    if (to && lead.createdAt > new Date(`${to}T23:59:59.999Z`)) return false;
+    return true;
   });
 
   const header = [

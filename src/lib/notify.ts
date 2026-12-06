@@ -1,6 +1,17 @@
-import type { Lead } from "@prisma/client";
+export interface NotifyLeadPayload {
+  id: string;
+  name: string;
+  whatsapp: string;
+  eventType: string;
+  eventDate: string;
+  location: string;
+  guestCount: number;
+  packageType: string;
+  estimatedValueCents: number | null;
+  createdAt: Date | string;
+}
 
-export async function notifyPartner(lead: Lead): Promise<void> {
+export async function notifyPartner(lead: NotifyLeadPayload): Promise<void> {
   const webhookUrl = process.env.PARTNER_WEBHOOK_URL?.trim();
   if (!webhookUrl) return;
 
@@ -14,18 +25,7 @@ export async function notifyPartner(lead: Lead): Promise<void> {
       signal: controller.signal,
       body: JSON.stringify({
         event: "new_lead",
-        lead: {
-          id: lead.id,
-          name: lead.name,
-          whatsapp: lead.whatsapp,
-          eventType: lead.eventType,
-          eventDate: lead.eventDate,
-          location: lead.location,
-          guestCount: lead.guestCount,
-          packageType: lead.packageType,
-          estimatedValueCents: lead.estimatedValueCents,
-          createdAt: lead.createdAt,
-        },
+        lead,
       }),
     });
   } catch (error) {

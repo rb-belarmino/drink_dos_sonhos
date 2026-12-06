@@ -24,7 +24,7 @@ description: "Task list for Site Drink dos Sonhos & Rastreamento de Comissão (5
 **Purpose**: Inicialização do projeto Next.js, dependências, variáveis de ambiente e configuração de testes.
 
 - [X] T001 Scaffold Next.js (App Router, TypeScript, Tailwind CSS) project files directly in repository root (`package.json`, `tsconfig.json`, `next.config.ts`) preserving `.specify/` and `specs/`
-- [X] T002 Install runtime and dev dependencies (`prisma`, `@prisma/client`, `zod`, `lucide-react`, `vitest`) in `package.json`
+- [X] T002 Install runtime and dev dependencies (`prisma@8.0.0-rc.40`, `@prisma/orm-sqlite@8.0.0-rc.28`, `@prisma/orm-*`, `dotenv`, `zod`, `lucide-react`, `vitest`) in `package.json`
 - [X] T003 [P] Create environment template `.env.example` and local `.env` with `DATABASE_URL`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, and optional `PARTNER_WEBHOOK_URL`
 - [X] T004 [P] Configure Vitest in `vitest.config.ts` and Tailwind dark neon theme tokens (`#0A0A0D`, `#FF2E93`, `#F5B731`, `#84CC16`, `#FB923C`) in `src/app/globals.css`
 
@@ -36,8 +36,8 @@ description: "Task list for Site Drink dos Sonhos & Rastreamento de Comissão (5
 
 **⚠️ CRITICAL**: Nenhuma User Story deve iniciar antes da conclusão desta fase.
 
-- [X] T005 Create Prisma schema defining `PackageType`, `LeadStatus`, `CommissionStatus` enums and `Lead` model with `Lead.id`, `Lead.name`, `Lead.whatsapp`, `Lead.eventType`, `Lead.eventDate`, `Lead.location`, `Lead.guestCount`, `Lead.packageType`, `Lead.notes`, `Lead.targetPhone`, `Lead.source`, `Lead.status`, `Lead.estimatedValueCents`, `Lead.closedValueCents`, `Lead.commissionRate`, `Lead.commissionCents`, `Lead.commissionStatus`, `Lead.internalNotes`, `Lead.createdAt`, `Lead.updatedAt`, and indexes per `data-model.md` in `prisma/schema.prisma`
-- [X] T006 Push Prisma schema to local SQLite database (`npx prisma db push`) and create PrismaClient singleton in `src/lib/prisma.ts`
+- [X] T005 Create Prisma 8 config (`prisma.config.ts`) and data contract defining `Lead` model with `Lead.id`, `Lead.name`, `Lead.whatsapp`, `Lead.eventType`, `Lead.eventDate`, `Lead.location`, `Lead.guestCount`, `Lead.packageType`, `Lead.notes`, `Lead.targetPhone`, `Lead.source`, `Lead.status`, `Lead.estimatedValueCents`, `Lead.closedValueCents`, `Lead.commissionRate`, `Lead.commissionCents`, `Lead.commissionStatus`, `Lead.internalNotes`, `Lead.createdAt`, `Lead.updatedAt`, and indexes per `data-model.md` in `src/prisma/contract.prisma`
+- [X] T006 Emit Prisma 8 contract (`npx prisma contract emit`), initialize signed SQLite database (`npx prisma db init --yes`), and configure `@prisma/orm-sqlite` client in `src/prisma/db.ts`
 - [X] T007 [P] Implement HMAC-SHA256 cookie session sign/verify helpers for `/admin` in `src/lib/auth.ts`
 - [X] T008 [P] Implement global root layout, metadata SEO, and dark theme base in `src/app/layout.tsx`
 

@@ -1,5 +1,6 @@
+import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/prisma/db";
 import { createLeadSchema } from "@/lib/validation";
 import { buildWhatsAppUrls, PRIMARY_WHATSAPP } from "@/lib/whatsapp";
 import { leadRateLimiter } from "@/lib/rate-limit";
@@ -47,28 +48,40 @@ export async function POST(request: NextRequest) {
     const estimatedValueCents =
       data.packageType === "APENAS_DRINKS" ? 84900 : null;
 
-    const lead = await prisma.lead.create({
-      data: {
-        name: data.name,
-        whatsapp: data.whatsapp,
-        eventType: data.eventType,
-        eventDate: data.eventDate,
-        location: data.location,
-        guestCount: data.guestCount,
-        packageType: data.packageType,
-        notes: data.notes,
-        targetPhone: PRIMARY_WHATSAPP,
-        source: "site",
-        status: "NOVO",
-        estimatedValueCents,
-        commissionRate: 0.05,
-        commissionCents: 0,
-        commissionStatus: "PENDENTE",
-      },
+    const lead = await db.orm.Lead.create({
+      id: crypto.randomUUID(),
+      name: data.name,
+      whatsapp: data.whatsapp,
+      eventType: data.eventType,
+      eventDate: data.eventDate,
+      location: data.location,
+      guestCount: data.guestCount,
+      packageType: data.packageType,
+      notes: data.notes ?? null,
+      targetPhone: PRIMARY_WHATSAPP,
+      source: "site",
+      status: "NOVO",
+      estimatedValueCents,
+      closedValueCents: null,
+      commissionRate: 0.05,
+      commissionCents: 0,
+      commissionStatus: "PENDENTE",
+      internalNotes: null,
     });
 
     // Notificação opcional assíncrona — nunca bloqueia o cliente em caso de falha
-    void notifyPartner(lead);
+    void notifyPartner({
+      id: lead.id,
+      name: lead.name,
+      whatsapp: lead.whatsapp,
+      eventType: lead.eventType,
+      eventDate: lead.eventDate,
+      location: lead.location,
+      guestCount: lead.guestCount,
+      packageType: lead.packageType,
+      estimatedValueCents: lead.estimatedValueCents,
+      createdAt: lead.createdAt,
+    });
 
     const { primaryWhatsappUrl, secondaryWhatsappUrl } = buildWhatsAppUrls({
       name: lead.name,
@@ -76,7 +89,7 @@ export async function POST(request: NextRequest) {
       eventDate: lead.eventDate,
       location: lead.location,
       guestCount: lead.guestCount,
-      packageType: lead.packageType,
+      packageType: data.packageType,
       notes: lead.notes ?? undefined,
     });
 
