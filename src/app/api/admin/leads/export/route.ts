@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { db } from "@/prisma/db";
-import { extractLeadFilters, filterLeads } from "@/lib/lead-filters";
+import { extractLeadFilters, filterLeads, sortLeads } from "@/lib/lead-filters";
 import { formatDateBrazilIso } from "@/lib/dates";
 
 function escapeCsvCell(value: string | number | null | undefined): string {
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
   const filters = extractLeadFilters(searchParams);
 
   const allLeads = await db.orm.Lead.orderBy((l) => l.createdAt.desc()).all();
-  const leads = filterLeads(allLeads, filters);
+  const leads = sortLeads(filterLeads(allLeads, filters), filters.sort);
 
   const header = [
     "Data Registro",

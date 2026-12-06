@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { computeLeadsSummary, filterLeads } from "@/lib/lead-filters";
+import {
+  computeLeadsSummary,
+  filterLeads,
+  paginateLeads,
+  sortLeads,
+} from "@/lib/lead-filters";
 import { formatDateBr, formatDateBrazilIso } from "@/lib/dates";
 
 describe("lead-filters & Brazil timezone handling", () => {
@@ -14,6 +19,7 @@ describe("lead-filters & Brazil timezone handling", () => {
         name: "Mariana",
         whatsapp: "21999998888",
         location: "Barra",
+        eventDate: "2026-12-20",
         status: "FECHADO",
         closedValueCents: 84900,
         commissionCents: 4245,
@@ -36,6 +42,7 @@ describe("lead-filters & Brazil timezone handling", () => {
         name: "A",
         whatsapp: "21999990001",
         location: "RJ",
+        eventDate: "2026-12-20",
         status: "FECHADO",
         closedValueCents: 100000,
         commissionCents: 5000,
@@ -46,6 +53,7 @@ describe("lead-filters & Brazil timezone handling", () => {
         name: "B",
         whatsapp: "21999990002",
         location: "RJ",
+        eventDate: "2026-12-21",
         status: "FECHADO",
         closedValueCents: 84900,
         commissionCents: 4245,
@@ -56,6 +64,7 @@ describe("lead-filters & Brazil timezone handling", () => {
         name: "C",
         whatsapp: "21999990003",
         location: "RJ",
+        eventDate: "2026-12-22",
         status: "EM_NEGOCIACAO",
         closedValueCents: null,
         commissionCents: 0,
@@ -71,6 +80,37 @@ describe("lead-filters & Brazil timezone handling", () => {
       totalClosedCents: 184900,
       totalCommissionPendingCents: 4245,
       totalCommissionPaidCents: 5000,
+    });
+  });
+
+  it("filters by commissionStatus, sorts by eventDate, and paginates by 20", () => {
+    const items = Array.from({ length: 25 }, (_, i) => ({
+      name: `Lead ${i + 1}`,
+      whatsapp: "21999990000",
+      location: "RJ",
+      eventDate: `2026-12-${String(28 - i).padStart(2, "0")}`,
+      status: "FECHADO",
+      closedValueCents: 84900,
+      commissionCents: 4245,
+      commissionStatus: i % 2 === 0 ? "PAGO" : "PENDENTE",
+      createdAt: new Date(2026, 11, 1, 10, i),
+    }));
+
+    const paidOnly = filterLeads(items, { commissionStatus: "PAGO" });
+    expect(paidOnly).toHaveLength(13);
+
+    const sortedByEvent = sortLeads(items, "event_asc");
+    expect(sortedByEvent[0]?.eventDate).toBe("2026-12-04");
+
+    const page1 = paginateLeads(items, 1, 20);
+    const page2 = paginateLeads(items, 2, 20);
+    expect(page1.items).toHaveLength(20);
+    expect(page2.items).toHaveLength(5);
+    expect(page1.pagination).toEqual({
+      page: 1,
+      pageSize: 20,
+      totalItems: 25,
+      totalPages: 2,
     });
   });
 });

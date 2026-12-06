@@ -59,12 +59,16 @@ export async function PATCH(
       nextStatus,
       nextClosedValueCents
     );
+    const nextCommissionStatus =
+      nextStatus === "FECHADO"
+        ? (parsed.data.commissionStatus ?? existing.commissionStatus)
+        : "PENDENTE";
 
     const updated = await db.orm.Lead.where({ id }).update({
       status: nextStatus,
       closedValueCents: nextClosedValueCents,
       commissionCents: nextCommissionCents,
-      commissionStatus: parsed.data.commissionStatus ?? existing.commissionStatus,
+      commissionStatus: nextCommissionStatus,
       internalNotes:
         parsed.data.internalNotes !== undefined
           ? parsed.data.internalNotes

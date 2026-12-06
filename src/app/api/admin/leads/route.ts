@@ -5,6 +5,8 @@ import {
   computeLeadsSummary,
   extractLeadFilters,
   filterLeads,
+  paginateLeads,
+  sortLeads,
 } from "@/lib/lead-filters";
 
 export async function GET(request: NextRequest) {
@@ -25,8 +27,14 @@ export async function GET(request: NextRequest) {
     pairCounts.set(key, (pairCounts.get(key) ?? 0) + 1);
   }
 
-  const filtered = filterLeads(allLeads, filters);
-  const leads = filtered.map((lead) => ({
+  const filtered = sortLeads(filterLeads(allLeads, filters), filters.sort);
+  const { items: paginated, pagination } = paginateLeads(
+    filtered,
+    filters.page,
+    filters.pageSize
+  );
+
+  const leads = paginated.map((lead) => ({
     ...lead,
     isPossibleDuplicate:
       (pairCounts.get(`${lead.whatsapp}::${lead.eventDate}`) ?? 0) > 1,
@@ -35,6 +43,7 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({
     summary: computeLeadsSummary(allLeads),
     filteredSummary: computeLeadsSummary(filtered),
+    pagination,
     leads,
   });
 }
