@@ -20,7 +20,9 @@ export const metadata: Metadata = {
     siteName: "Drink dos Sonhos",
     images: [
       {
-        url: "/images/hero-drinks.svg",
+        url: "/images/hero-drinks.jpg",
+        width: 764,
+        height: 965,
         alt: "Drink dos Sonhos — Fernanda e Zé Luis",
       },
     ],

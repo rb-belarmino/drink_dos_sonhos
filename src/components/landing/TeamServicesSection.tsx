@@ -25,10 +25,10 @@ export function TeamServicesSection() {
   return (
     <section className="py-20 px-4 sm:px-6 lg:px-8 border-t border-white/10 bg-[#101016]">
       <div className="mx-auto max-w-6xl grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-        <div className="overflow-hidden rounded-3xl border border-white/15 bg-[#161620]">
+        <div className="mx-auto w-full max-w-lg overflow-hidden rounded-3xl border border-[#FF2E93]/25 bg-[#161620] shadow-2xl shadow-[#FF2E93]/15">
           <img
-            src="/images/equipe-evento.svg"
-            alt="Equipe de Garçons, Copeiros e Fritadeira para eventos"
+            src="/images/equipe-evento.jpg"
+            alt="Equipe Drink dos Sonhos: Garçons, Copeira e Fritadeira para eventos"
             className="h-auto w-full object-cover"
           />
         </div>

@@ -94,11 +94,11 @@ export function HeroSection() {
           </div>
         </div>
 
-        <div className="relative">
-          <div className="overflow-hidden rounded-3xl border border-white/15 bg-[#121218] shadow-2xl shadow-[#FF2E93]/15">
+        <div className="relative mx-auto w-full max-w-md">
+          <div className="overflow-hidden rounded-3xl border border-[#FF2E93]/30 bg-[#121218] shadow-2xl shadow-[#FF2E93]/20">
             <img
-              src="/images/hero-drinks.svg"
-              alt="Drinks exclusivos da equipe Drink dos Sonhos"
+              src="/images/hero-drinks.jpg"
+              alt="Cardápio oficial Drink dos Sonhos — Fernanda e Zé Luis"
               className="h-auto w-full object-cover"
             />
           </div>
