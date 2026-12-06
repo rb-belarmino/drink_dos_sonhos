@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <defs>
+    <linearGradient id="ring" x1="0" y1="0" x2="240" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF2E93"/>
+      <stop offset="50%" stop-color="#F5B731"/>
+      <stop offset="100%" stop-color="#84CC16"/>
+    </linearGradient>
+  </defs>
+  <circle cx="120" cy="120" r="112" fill="#0A0A0D" stroke="url(#ring)" stroke-width="8"/>
+  <circle cx="120" cy="120" r="98" fill="#121218" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="2"/>
+  <path d="M84 72h72l-26 38v42h18v10H92v-10h18v-42L84 72z" fill="#FF2E93" fill-opacity="0.22" stroke="#FF2E93" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="144" cy="64" r="10" fill="#84CC16"/>
+  <path d="M138 64l12-12" stroke="#F5B731" stroke-width="4" stroke-linecap="round"/>
+  <text x="120" y="192" text-anchor="middle" fill="#F5B731" font-family="sans-serif" font-weight="800" font-size="16">DRINK DOS SONHOS</text>
+  <text x="120" y="210" text-anchor="middle" fill="#CBD5E1" font-family="sans-serif" font-size="10">FERNANDA &amp; ZÉ LUIS</text>
+</svg>

@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum PackageType {
+  APENAS_DRINKS
+  DRINKS_E_EQUIPE
+}
+
+enum LeadStatus {
+  NOVO
+  EM_NEGOCIACAO
+  FECHADO
+  CANCELADO
+}
+
+enum CommissionStatus {
+  PENDENTE
+  PAGO
+}
+
+model Lead {
+  id                  String           @id @default(cuid())
+  name                String
+  whatsapp            String
+  eventType           String
+  eventDate           String
+  location            String
+  guestCount          Int
+  packageType         PackageType
+  notes               String?
+  targetPhone         String           @default("5521994701146")
+  source              String           @default("site")
+  status              LeadStatus       @default(NOVO)
+  estimatedValueCents Int?
+  closedValueCents    Int?
+  commissionRate      Float            @default(0.05)
+  commissionCents     Int              @default(0)
+  commissionStatus    CommissionStatus @default(PENDENTE)
+  internalNotes       String?
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+
+  @@index([whatsapp, eventDate])
+  @@index([status, createdAt])
+}

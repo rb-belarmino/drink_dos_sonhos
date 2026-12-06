@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" fill="none">
+  <rect width="600" height="450" rx="24" fill="#161620"/>
+  <circle cx="300" cy="210" r="120" fill="#38BDF8" fill-opacity="0.20"/>
+  <path d="M225 145h150l-52 72v76h34v14H243v-14h34v-76l-52-72z" fill="#38BDF8" fill-opacity="0.35" stroke="#38BDF8" stroke-width="5"/>
+  <text x="300" y="375" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="700" font-size="22">Pool Party &amp; Aniversários</text>
+</svg>

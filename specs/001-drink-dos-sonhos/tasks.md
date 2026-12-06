@@ -23,10 +23,10 @@ description: "Task list for Site Drink dos Sonhos & Rastreamento de Comissão (5
 
 **Purpose**: Inicialização do projeto Next.js, dependências, variáveis de ambiente e configuração de testes.
 
-- [ ] T001 Scaffold Next.js (App Router, TypeScript, Tailwind CSS) project files directly in repository root (`package.json`, `tsconfig.json`, `next.config.ts`) preserving `.specify/` and `specs/`
-- [ ] T002 Install runtime and dev dependencies (`prisma`, `@prisma/client`, `zod`, `lucide-react`, `vitest`) in `package.json`
-- [ ] T003 [P] Create environment template `.env.example` and local `.env` with `DATABASE_URL`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, and optional `PARTNER_WEBHOOK_URL`
-- [ ] T004 [P] Configure Vitest in `vitest.config.ts` and Tailwind dark neon theme tokens (`#0A0A0D`, `#FF2E93`, `#F5B731`, `#84CC16`, `#FB923C`) in `src/app/globals.css`
+- [X] T001 Scaffold Next.js (App Router, TypeScript, Tailwind CSS) project files directly in repository root (`package.json`, `tsconfig.json`, `next.config.ts`) preserving `.specify/` and `specs/`
+- [X] T002 Install runtime and dev dependencies (`prisma`, `@prisma/client`, `zod`, `lucide-react`, `vitest`) in `package.json`
+- [X] T003 [P] Create environment template `.env.example` and local `.env` with `DATABASE_URL`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, and optional `PARTNER_WEBHOOK_URL`
+- [X] T004 [P] Configure Vitest in `vitest.config.ts` and Tailwind dark neon theme tokens (`#0A0A0D`, `#FF2E93`, `#F5B731`, `#84CC16`, `#FB923C`) in `src/app/globals.css`
 
 ---
 
@@ -36,10 +36,10 @@ description: "Task list for Site Drink dos Sonhos & Rastreamento de Comissão (5
 
 **⚠️ CRITICAL**: Nenhuma User Story deve iniciar antes da conclusão desta fase.
 
-- [ ] T005 Create Prisma schema defining `PackageType`, `LeadStatus`, `CommissionStatus` enums and `Lead` model with `Lead.id`, `Lead.name`, `Lead.whatsapp`, `Lead.eventType`, `Lead.eventDate`, `Lead.location`, `Lead.guestCount`, `Lead.packageType`, `Lead.notes`, `Lead.targetPhone`, `Lead.source`, `Lead.status`, `Lead.estimatedValueCents`, `Lead.closedValueCents`, `Lead.commissionRate`, `Lead.commissionCents`, `Lead.commissionStatus`, `Lead.internalNotes`, `Lead.createdAt`, `Lead.updatedAt`, and indexes per `data-model.md` in `prisma/schema.prisma`
-- [ ] T006 Push Prisma schema to local SQLite database (`npx prisma db push`) and create PrismaClient singleton in `src/lib/prisma.ts`
-- [ ] T007 [P] Implement HMAC-SHA256 cookie session sign/verify helpers for `/admin` in `src/lib/auth.ts`
-- [ ] T008 [P] Implement global root layout, metadata SEO, and dark theme base in `src/app/layout.tsx`
+- [X] T005 Create Prisma schema defining `PackageType`, `LeadStatus`, `CommissionStatus` enums and `Lead` model with `Lead.id`, `Lead.name`, `Lead.whatsapp`, `Lead.eventType`, `Lead.eventDate`, `Lead.location`, `Lead.guestCount`, `Lead.packageType`, `Lead.notes`, `Lead.targetPhone`, `Lead.source`, `Lead.status`, `Lead.estimatedValueCents`, `Lead.closedValueCents`, `Lead.commissionRate`, `Lead.commissionCents`, `Lead.commissionStatus`, `Lead.internalNotes`, `Lead.createdAt`, `Lead.updatedAt`, and indexes per `data-model.md` in `prisma/schema.prisma`
+- [X] T006 Push Prisma schema to local SQLite database (`npx prisma db push`) and create PrismaClient singleton in `src/lib/prisma.ts`
+- [X] T007 [P] Implement HMAC-SHA256 cookie session sign/verify helpers for `/admin` in `src/lib/auth.ts`
+- [X] T008 [P] Implement global root layout, metadata SEO, and dark theme base in `src/app/layout.tsx`
 
 **Checkpoint**: Fundação pronta — User Stories 1, 2 e 3 podem iniciar.
 
@@ -53,17 +53,17 @@ description: "Task list for Site Drink dos Sonhos & Rastreamento de Comissão (5
 
 ### Tests for User Story 1
 
-- [ ] T009 [P] [US1] Write unit tests for `createLeadSchema` (past date rejection, phone normalization, honeypot, `Lead.name`, `Lead.whatsapp`, `Lead.eventType`, `Lead.eventDate`, `Lead.location`, `Lead.guestCount`, `Lead.packageType`, `Lead.notes` per `data-model.md`) in `tests/unit/validation.test.ts`
-- [ ] T010 [P] [US1] Write unit tests for clean `wa.me` URL generation (no protocol code, no commission mention) in `tests/unit/whatsapp.test.ts`
-- [ ] T011 [P] [US1] Write unit tests for IP sliding-window rate limiter in `tests/unit/rate-limit.test.ts`
+- [X] T009 [P] [US1] Write unit tests for `createLeadSchema` (past date rejection, phone normalization, honeypot, `Lead.name`, `Lead.whatsapp`, `Lead.eventType`, `Lead.eventDate`, `Lead.location`, `Lead.guestCount`, `Lead.packageType`, `Lead.notes` per `data-model.md`) in `tests/unit/validation.test.ts`
+- [X] T010 [P] [US1] Write unit tests for clean `wa.me` URL generation (no protocol code, no commission mention) in `tests/unit/whatsapp.test.ts`
+- [X] T011 [P] [US1] Write unit tests for IP sliding-window rate limiter in `tests/unit/rate-limit.test.ts`
 
 ### Implementation for User Story 1
 
-- [ ] T012 [P] [US1] Implement Zod validation schema `createLeadSchema` enforcing `data-model.md` constraints for `Lead.name`, `Lead.whatsapp`, `Lead.eventType`, `Lead.eventDate`, `Lead.location`, `Lead.guestCount`, `Lead.packageType`, `Lead.notes`, and honeypot `companyWebsite` in `src/lib/validation.ts`
-- [ ] T013 [P] [US1] Implement WhatsApp URL builder `buildWhatsAppUrls` for `5521994701146` (primary) and `5521982355349` (secondary) in `src/lib/whatsapp.ts`
-- [ ] T014 [P] [US1] Implement in-memory IP rate limiter in `src/lib/rate-limit.ts` and non-blocking optional webhook notifier `notifyPartner` in `src/lib/notify.ts`
-- [ ] T015 [US1] Implement `POST /api/leads` route handler per `contracts/api.md` setting `Lead.targetPhone`, `Lead.source`, `Lead.status`, `Lead.estimatedValueCents`, `Lead.commissionRate`, `Lead.commissionCents`, and `Lead.commissionStatus` per `data-model.md` in `src/app/api/leads/route.ts`
-- [ ] T016 [US1] Implement quote form and post-submit WhatsApp confirmation view (with primary/secondary buttons, loading state, LGPD notice, and honeypot) in `src/components/landing/QuoteFormSection.tsx`
+- [X] T012 [P] [US1] Implement Zod validation schema `createLeadSchema` enforcing `data-model.md` constraints for `Lead.name`, `Lead.whatsapp`, `Lead.eventType`, `Lead.eventDate`, `Lead.location`, `Lead.guestCount`, `Lead.packageType`, `Lead.notes`, and honeypot `companyWebsite` in `src/lib/validation.ts`
+- [X] T013 [P] [US1] Implement WhatsApp URL builder `buildWhatsAppUrls` for `5521994701146` (primary) and `5521982355349` (secondary) in `src/lib/whatsapp.ts`
+- [X] T014 [P] [US1] Implement in-memory IP rate limiter in `src/lib/rate-limit.ts` and non-blocking optional webhook notifier `notifyPartner` in `src/lib/notify.ts`
+- [X] T015 [US1] Implement `POST /api/leads` route handler per `contracts/api.md` setting `Lead.targetPhone`, `Lead.source`, `Lead.status`, `Lead.estimatedValueCents`, `Lead.commissionRate`, `Lead.commissionCents`, and `Lead.commissionStatus` per `data-model.md` in `src/app/api/leads/route.ts`
+- [X] T016 [US1] Implement quote form and post-submit WhatsApp confirmation view (with primary/secondary buttons, loading state, LGPD notice, and honeypot) in `src/components/landing/QuoteFormSection.tsx`
 
 **Checkpoint**: User Story 1 funcional e testável de forma independente como MVP.
 
@@ -77,11 +77,11 @@ description: "Task list for Site Drink dos Sonhos & Rastreamento de Comissão (5
 
 ### Implementation for User Story 2
 
-- [ ] T017 [P] [US2] Create semantic placeholder SVG assets (`logo-drink-dos-sonhos.svg`, `hero-drinks.svg`, `equipe-evento.svg`, `galeria-1.svg` to `galeria-4.svg`) in `public/images/`
-- [ ] T018 [P] [US2] Implement `HeroSection` highlighting Drink dos Sonhos, Fernanda & Zé Luis, and `@drink_dos_sonhos010` in `src/components/landing/HeroSection.tsx`
-- [ ] T019 [P] [US2] Implement `DrinksMenuSection` (Caipivodka, Caipirinha, Coquetel de Frutas, Drinks Personalizados) and `TeamServicesSection` (Garçons, Copeiros, Fritadeira) in `src/components/landing/DrinksMenuSection.tsx` and `src/components/landing/TeamServicesSection.tsx`
-- [ ] T020 [P] [US2] Implement `PricingSection` displaying `R$ 849,00` for `APENAS_DRINKS` and WhatsApp negotiation for `DRINKS_E_EQUIPE`, `GallerySection`, and `Footer` in `src/components/landing/PricingSection.tsx`, `src/components/landing/GallerySection.tsx`, and `src/components/landing/Footer.tsx`
-- [ ] T021 [US2] Assemble complete landing page wiring package selection state to `QuoteFormSection` in `src/app/page.tsx`
+- [X] T017 [P] [US2] Create semantic placeholder SVG assets (`logo-drink-dos-sonhos.svg`, `hero-drinks.svg`, `equipe-evento.svg`, `galeria-1.svg` to `galeria-4.svg`) in `public/images/`
+- [X] T018 [P] [US2] Implement `HeroSection` highlighting Drink dos Sonhos, Fernanda & Zé Luis, and `@drink_dos_sonhos010` in `src/components/landing/HeroSection.tsx`
+- [X] T019 [P] [US2] Implement `DrinksMenuSection` (Caipivodka, Caipirinha, Coquetel de Frutas, Drinks Personalizados) and `TeamServicesSection` (Garçons, Copeiros, Fritadeira) in `src/components/landing/DrinksMenuSection.tsx` and `src/components/landing/TeamServicesSection.tsx`
+- [X] T020 [P] [US2] Implement `PricingSection` displaying `R$ 849,00` for `APENAS_DRINKS` and WhatsApp negotiation for `DRINKS_E_EQUIPE`, `GallerySection`, and `Footer` in `src/components/landing/PricingSection.tsx`, `src/components/landing/GallerySection.tsx`, and `src/components/landing/Footer.tsx`
+- [X] T021 [US2] Assemble complete landing page wiring package selection state to `QuoteFormSection` in `src/app/page.tsx`
 
 **Checkpoint**: Vitrine completa integrada ao fluxo de captação da User Story 1.
 
@@ -95,18 +95,18 @@ description: "Task list for Site Drink dos Sonhos & Rastreamento de Comissão (5
 
 ### Tests for User Story 3
 
-- [ ] T022 [P] [US3] Write unit tests for `calculateCommissionCents` (5% financial rounding, `84900` -> `4245`, and status reversion `FECHADO` -> `CANCELADO` zeroing `commissionCents`) and BRL formatting in `tests/unit/commission.test.ts`
-- [ ] T023 [P] [US3] Write unit tests for duplicate detection (`whatsapp` + `eventDate` matching) in `tests/unit/duplicates.test.ts`
+- [X] T022 [P] [US3] Write unit tests for `calculateCommissionCents` (5% financial rounding, `84900` -> `4245`, and status reversion `FECHADO` -> `CANCELADO` zeroing `commissionCents`) and BRL formatting in `tests/unit/commission.test.ts`
+- [X] T023 [P] [US3] Write unit tests for duplicate detection (`whatsapp` + `eventDate` matching) in `tests/unit/duplicates.test.ts`
 
 ### Implementation for User Story 3
 
-- [ ] T024 [P] [US3] Implement `calculateCommissionCents` and `formatBrlFromCents` in `src/lib/commission.ts`, and `markPossibleDuplicates` in `src/lib/duplicates.ts`
-- [ ] T025 [P] [US3] Implement `updateLeadSchema` enforcing `data-model.md` constraints for `Lead.status`, `Lead.closedValueCents`, `Lead.commissionStatus`, and `Lead.internalNotes` in `src/lib/validation.ts`
-- [ ] T026 [P] [US3] Implement `POST /api/admin/login` and `POST /api/admin/logout` route handlers in `src/app/api/admin/login/route.ts` and `src/app/api/admin/logout/route.ts`
-- [ ] T027 [US3] Implement protected `GET /api/admin/leads` (with summary & duplicate flags) and `PATCH /api/admin/leads/[id]` (recalculating `Lead.commissionCents` per `data-model.md`) in `src/app/api/admin/leads/route.ts` and `src/app/api/admin/leads/[id]/route.ts`
-- [ ] T028 [US3] Implement protected CSV export `GET /api/admin/leads/export` with UTF-8 BOM in `src/app/api/admin/leads/export/route.ts`
-- [ ] T029 [P] [US3] Implement `LoginForm` and `/admin/login` page in `src/components/admin/LoginForm.tsx` and `src/app/admin/login/page.tsx`
-- [ ] T030 [US3] Implement `AdminDashboard` (summary cards, filters, duplicate badge, edit modal, CSV export) and protected `/admin` page in `src/components/admin/AdminDashboard.tsx` and `src/app/admin/page.tsx`
+- [X] T024 [P] [US3] Implement `calculateCommissionCents` and `formatBrlFromCents` in `src/lib/commission.ts`, and `markPossibleDuplicates` in `src/lib/duplicates.ts`
+- [X] T025 [P] [US3] Implement `updateLeadSchema` enforcing `data-model.md` constraints for `Lead.status`, `Lead.closedValueCents`, `Lead.commissionStatus`, and `Lead.internalNotes` in `src/lib/validation.ts`
+- [X] T026 [P] [US3] Implement `POST /api/admin/login` and `POST /api/admin/logout` route handlers in `src/app/api/admin/login/route.ts` and `src/app/api/admin/logout/route.ts`
+- [X] T027 [US3] Implement protected `GET /api/admin/leads` (with summary & duplicate flags) and `PATCH /api/admin/leads/[id]` (recalculating `Lead.commissionCents` per `data-model.md`) in `src/app/api/admin/leads/route.ts` and `src/app/api/admin/leads/[id]/route.ts`
+- [X] T028 [US3] Implement protected CSV export `GET /api/admin/leads/export` with UTF-8 BOM in `src/app/api/admin/leads/export/route.ts`
+- [X] T029 [P] [US3] Implement `LoginForm` and `/admin/login` page in `src/components/admin/LoginForm.tsx` and `src/app/admin/login/page.tsx`
+- [X] T030 [US3] Implement `AdminDashboard` (summary cards, filters, duplicate badge, edit modal, CSV export) and protected `/admin` page in `src/components/admin/AdminDashboard.tsx` and `src/app/admin/page.tsx`
 
 **Checkpoint**: Todas as User Stories (US1, US2, US3) implementadas e testáveis de forma independente.
 
@@ -116,8 +116,8 @@ description: "Task list for Site Drink dos Sonhos & Rastreamento de Comissão (5
 
 **Purpose**: Verificação final de tipos, testes, build de produção e validação ponta a ponta do `quickstart.md`.
 
-- [ ] T031 Run full unit test suite (`npm test`), TypeScript check (`npx tsc --noEmit`), and production build (`npm run build`)
-- [ ] T032 Validate end-to-end scenarios (landing page, `POST /api/leads` -> `wa.me`, `/admin` login, 5% calculation, and CSV export) per `specs/001-drink-dos-sonhos/quickstart.md`
+- [X] T031 Run full unit test suite (`npm test`), TypeScript check (`npx tsc --noEmit`), and production build (`npm run build`)
+- [X] T032 Validate end-to-end scenarios (landing page, `POST /api/leads` -> `wa.me`, `/admin` login, 5% calculation, and CSV export) per `specs/001-drink-dos-sonhos/quickstart.md`
 
 ---
 
