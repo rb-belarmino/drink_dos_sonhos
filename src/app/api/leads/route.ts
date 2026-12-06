@@ -4,15 +4,8 @@ import { db } from "@/prisma/db";
 import { createLeadSchema } from "@/lib/validation";
 import { buildWhatsAppUrls, PRIMARY_WHATSAPP } from "@/lib/whatsapp";
 import { leadRateLimiter } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/request";
 import { notifyPartner } from "@/lib/notify";
-
-function getClientIp(request: NextRequest): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    return forwarded.split(",")[0]?.trim() || "unknown";
-  }
-  return request.headers.get("x-real-ip") ?? "unknown";
-}
 
 export async function POST(request: NextRequest) {
   try {

@@ -4,9 +4,24 @@ import {
   createSessionToken,
   verifyAdminPassword,
 } from "@/lib/auth";
+import { loginRateLimiter } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/request";
 
 export async function POST(request: NextRequest) {
   try {
+    const ip = getClientIp(request);
+    const rate = loginRateLimiter.check(ip);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "Muitas tentativas de login. Aguarde alguns minutos antes de tentar novamente.",
+        },
+        { status: 429 }
+      );
+    }
+
     const body = (await request.json()) as { password?: string };
     const password = typeof body.password === "string" ? body.password : "";
 

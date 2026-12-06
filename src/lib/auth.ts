@@ -5,7 +5,12 @@ export const ADMIN_COOKIE_NAME = "dds_admin_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
 function getSecret(): string {
-  return process.env.ADMIN_SESSION_SECRET || "dds-dev-fallback-secret-change-me";
+  const secret = process.env.ADMIN_SESSION_SECRET?.trim();
+  if (secret) return secret;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("ADMIN_SESSION_SECRET não configurada em produção.");
+  }
+  return "dds-dev-fallback-secret-change-me";
 }
 
 function signPayload(payload: string): string {

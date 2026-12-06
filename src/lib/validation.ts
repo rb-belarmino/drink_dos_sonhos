@@ -1,16 +1,16 @@
 import { z } from "zod";
+import { getTodayBrazilIso } from "./dates";
 
 export function normalizePhoneDigits(phone: string): string {
   return phone.replace(/\D/g, "");
 }
 
-function getTodayBrazilIso(): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Sao_Paulo",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
+export function normalizeBrazilianWhatsapp(phone: string): string {
+  const digits = normalizePhoneDigits(phone);
+  if (digits.startsWith("55") && (digits.length === 12 || digits.length === 13)) {
+    return digits.slice(2);
+  }
+  return digits;
 }
 
 export const PACKAGE_TYPES = ["APENAS_DRINKS", "DRINKS_E_EQUIPE"] as const;
@@ -30,9 +30,9 @@ export const createLeadSchema = z.object({
     .max(120, "Nome muito longo."),
   whatsapp: z
     .string()
-    .transform((val) => normalizePhoneDigits(val))
+    .transform((val) => normalizeBrazilianWhatsapp(val))
     .refine(
-      (digits) => digits.length >= 10 && digits.length <= 13,
+      (digits) => digits.length === 10 || digits.length === 11,
       "Informe um WhatsApp válido com DDD (ex: 21 99999-9999)."
     ),
   eventType: z

@@ -80,3 +80,33 @@ export async function PATCH(
     );
   }
 }
+
+export async function DELETE(
+  _request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const authenticated = await isAdminAuthenticated();
+  if (!authenticated) {
+    return NextResponse.json({ ok: false, error: "Não autorizado." }, { status: 401 });
+  }
+
+  try {
+    const { id } = await context.params;
+    const existing = await db.orm.Lead.where({ id }).first();
+    if (!existing) {
+      return NextResponse.json(
+        { ok: false, error: "Lead não encontrado." },
+        { status: 404 }
+      );
+    }
+
+    await db.orm.Lead.where({ id }).delete();
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("[DELETE /api/admin/leads/[id]] Erro:", error);
+    return NextResponse.json(
+      { ok: false, error: "Erro ao excluir lead." },
+      { status: 500 }
+    );
+  }
+}

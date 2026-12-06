@@ -81,4 +81,22 @@ describe("createLeadSchema & phone normalization", () => {
 
     expect(result.success).toBe(false);
   });
+
+  it("strips Brazilian country code 55 so duplicate detection matches", () => {
+    const result = createLeadSchema.safeParse({
+      name: "Mariana Silva",
+      whatsapp: "+55 (21) 99999-8888",
+      eventType: "Aniversário",
+      eventDate: getFutureDateIso(15),
+      location: "Barra da Tijuca, RJ",
+      guestCount: 50,
+      packageType: "APENAS_DRINKS",
+      companyWebsite: "",
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.whatsapp).toBe("21999998888");
+    }
+  });
 });

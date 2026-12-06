@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   calculateCommissionForStatus,
   formatBrlFromCents,
+  parseReaisToCents,
 } from "@/lib/commission";
 
 describe("commission calculation & BRL formatting", () => {
@@ -22,5 +23,16 @@ describe("commission calculation & BRL formatting", () => {
   it("formats cents in Brazilian Real (BRL)", () => {
     expect(formatBrlFromCents(84900).replace(/\u00a0/g, " ")).toBe("R$ 849,00");
     expect(formatBrlFromCents(4245).replace(/\u00a0/g, " ")).toBe("R$ 42,45");
+  });
+
+  it("parses Brazilian and dot-decimal currency inputs accurately", () => {
+    expect(parseReaisToCents("849,00")).toBe(84900);
+    expect(parseReaisToCents("849.00")).toBe(84900);
+    expect(parseReaisToCents("1.200,50")).toBe(120050);
+    expect(parseReaisToCents("1200.5")).toBe(120050);
+    expect(parseReaisToCents("1.200")).toBe(120000);
+    expect(parseReaisToCents("R$ 849,00")).toBe(84900);
+    expect(parseReaisToCents("")).toBeNull();
+    expect(parseReaisToCents("abc")).toBeNull();
   });
 });

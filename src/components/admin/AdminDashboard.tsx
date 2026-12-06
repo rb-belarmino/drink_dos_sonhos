@@ -8,14 +8,18 @@ import {
   Download,
   Edit3,
   LogOut,
+  MessageCircle,
   RefreshCw,
   Search,
+  Trash2,
   X,
 } from "lucide-react";
 import {
   calculateCommissionForStatus,
   formatBrlFromCents,
+  parseReaisToCents,
 } from "@/lib/commission";
+import { formatDateBr } from "@/lib/dates";
 
 interface LeadItem {
   id: string;
@@ -60,10 +64,13 @@ const STATUS_LABEL: Record<LeadItem["status"], string> = {
   CANCELADO: "Cancelado",
 };
 
-function formatDateBr(iso: string): string {
-  const parts = iso.slice(0, 10).split("-");
-  if (parts.length !== 3) return iso;
-  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+function buildClientWhatsappUrl(whatsapp: string): string {
+  const digits = whatsapp.replace(/\D/g, "");
+  const full =
+    digits.startsWith("55") && (digits.length === 12 || digits.length === 13)
+      ? digits
+      : `55${digits}`;
+  return `https://wa.me/${full}`;
 }
 
 export function AdminDashboard() {
@@ -77,6 +84,7 @@ export function AdminDashboard() {
     totalCommissionPendingCents: 0,
     totalCommissionPaidCents: 0,
   });
+  const [filteredSummary, setFilteredSummary] = useState<Summary | null>(null);
 
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [search, setSearch] = useState("");
@@ -117,6 +125,7 @@ export function AdminDashboard() {
       const data = await res.json();
       setLeads(data.leads ?? []);
       if (data.summary) setSummary(data.summary);
+      if (data.filteredSummary) setFilteredSummary(data.filteredSummary);
     } catch {
       setError("Não foi possível carregar os leads.");
     } finally {
@@ -127,6 +136,17 @@ export function AdminDashboard() {
   useEffect(() => {
     void fetchLeads();
   }, [fetchLeads]);
+
+  useEffect(() => {
+    if (!editingLead) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setEditingLead(null);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [editingLead]);
 
   function openEditModal(lead: LeadItem) {
     setEditingLead(lead);
@@ -142,12 +162,29 @@ export function AdminDashboard() {
     setSaveError(null);
   }
 
-  function parseReaisToCents(raw: string): number | null {
-    const cleaned = raw.trim().replace(/\./g, "").replace(",", ".");
-    if (!cleaned) return null;
-    const num = Number(cleaned);
-    if (!Number.isFinite(num) || num < 0) return null;
-    return Math.round(num * 100);
+  async function handleDeleteLead(lead: LeadItem) {
+    const confirmed = window.confirm(
+      `Excluir o lead de "${lead.name}" (${formatDateBr(lead.eventDate)})? Essa ação não pode ser desfeita.`
+    );
+    if (!confirmed) return;
+
+    try {
+      const res = await fetch(`/api/admin/leads/${lead.id}`, {
+        method: "DELETE",
+      });
+      if (res.status === 401) {
+        router.push("/admin/login");
+        return;
+      }
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setError(data.error || "Não foi possível excluir o lead.");
+        return;
+      }
+      await fetchLeads();
+    } catch {
+      setError("Erro de conexão ao excluir o lead.");
+    }
   }
 
   async function handleSaveEdit(e: React.FormEvent) {
@@ -201,6 +238,14 @@ export function AdminDashboard() {
     parseReaisToCents(editClosedReais)
   );
 
+  const hasActiveFilters =
+    statusFilter !== "ALL" ||
+    search.trim().length > 0 ||
+    fromDate.length > 0 ||
+    toDate.length > 0;
+  const displayedSummary =
+    hasActiveFilters && filteredSummary ? filteredSummary : summary;
+
   const exportUrl = `/api/admin/leads/export${
     buildQueryString() ? `?${buildQueryString()}` : ""
   }`;
@@ -240,43 +285,45 @@ export function AdminDashboard() {
         {/* Cards Resumo */}
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="rounded-2xl border border-white/10 bg-[#14141C] p-5">
-            <p className="text-xs font-medium text-slate-400">Total de Leads</p>
+            <p className="text-xs font-medium text-slate-400">
+              Total de Leads {hasActiveFilters && "(filtrado)"}
+            </p>
             <p className="mt-2 text-3xl font-extrabold text-white">
-              {summary.totalLeads}
+              {displayedSummary.totalLeads}
             </p>
             <p className="mt-1 text-xs text-[#F5B731]">
-              {summary.inNegotiationCount} em negociação
+              {displayedSummary.inNegotiationCount} em negociação
             </p>
           </div>
 
           <div className="rounded-2xl border border-white/10 bg-[#14141C] p-5">
             <p className="text-xs font-medium text-slate-400">
-              Negócios Fechados
+              Negócios Fechados {hasActiveFilters && "(filtrado)"}
             </p>
             <p className="mt-2 text-3xl font-extrabold text-white">
-              {summary.closedCount}
+              {displayedSummary.closedCount}
             </p>
             <p className="mt-1 text-xs text-slate-300">
-              Volume: {formatBrlFromCents(summary.totalClosedCents)}
+              Volume: {formatBrlFromCents(displayedSummary.totalClosedCents)}
             </p>
           </div>
 
           <div className="rounded-2xl border border-[#FF2E93]/40 bg-[#FF2E93]/10 p-5">
             <p className="text-xs font-semibold text-[#FF2E93]">
-              Comissão 5% Pendente
+              Comissão 5% Pendente {hasActiveFilters && "(filtrado)"}
             </p>
             <p className="mt-2 text-3xl font-extrabold text-white">
-              {formatBrlFromCents(summary.totalCommissionPendingCents)}
+              {formatBrlFromCents(displayedSummary.totalCommissionPendingCents)}
             </p>
             <p className="mt-1 text-xs text-slate-300">A receber da equipe</p>
           </div>
 
           <div className="rounded-2xl border border-[#84CC16]/40 bg-[#84CC16]/10 p-5">
             <p className="text-xs font-semibold text-[#84CC16]">
-              Comissão 5% Paga
+              Comissão 5% Paga {hasActiveFilters && "(filtrado)"}
             </p>
             <p className="mt-2 text-3xl font-extrabold text-white">
-              {formatBrlFromCents(summary.totalCommissionPaidCents)}
+              {formatBrlFromCents(displayedSummary.totalCommissionPaidCents)}
             </p>
             <p className="mt-1 text-xs text-slate-300">Já acertada</p>
           </div>
@@ -412,6 +459,14 @@ export function AdminDashboard() {
                         <div className="text-xs text-slate-400">
                           {formatDateBr(lead.eventDate)} • {lead.location}
                         </div>
+                        {lead.notes && (
+                          <p
+                            title={lead.notes}
+                            className="mt-1 max-w-xs truncate text-xs italic text-slate-400"
+                          >
+                            Obs: {lead.notes}
+                          </p>
+                        )}
                       </td>
                       <td className="px-4 py-3.5 text-xs">
                         {lead.packageType === "APENAS_DRINKS" ? (
@@ -449,14 +504,35 @@ export function AdminDashboard() {
                         )}
                       </td>
                       <td className="px-4 py-3.5 text-right">
-                        <button
-                          type="button"
-                          onClick={() => openEditModal(lead)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10"
-                        >
-                          <Edit3 className="h-3.5 w-3.5" />
-                          Editar
-                        </button>
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          <a
+                            href={buildClientWhatsappUrl(lead.whatsapp)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Conversar no WhatsApp"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#25D366]/30 bg-[#25D366]/10 px-2.5 py-1.5 text-xs font-semibold text-[#25D366] hover:bg-[#25D366]/20"
+                          >
+                            <MessageCircle className="h-3.5 w-3.5" />
+                            <span className="sr-only sm:not-sr-only">WhatsApp</span>
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(lead)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10"
+                          >
+                            <Edit3 className="h-3.5 w-3.5" />
+                            Editar
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleDeleteLead(lead)}
+                            title="Excluir lead"
+                            className="inline-flex items-center rounded-lg border border-rose-500/30 bg-rose-500/10 p-1.5 text-rose-300 hover:bg-rose-500/20"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            <span className="sr-only">Excluir</span>
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -472,6 +548,9 @@ export function AdminDashboard() {
         <div
           role="dialog"
           aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setEditingLead(null);
+          }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
         >
           <div className="w-full max-w-lg rounded-3xl border border-white/15 bg-[#14141C] p-6 shadow-2xl">
@@ -493,6 +572,15 @@ export function AdminDashboard() {
                 <X className="h-5 w-5" />
               </button>
             </div>
+
+            {editingLead.notes && (
+              <div className="mb-4 rounded-xl border border-white/10 bg-[#0A0A0D] px-3.5 py-2.5 text-xs text-slate-300">
+                <span className="font-semibold text-slate-200">
+                  Observação do cliente:
+                </span>{" "}
+                {editingLead.notes}
+              </div>
+            )}
 
             <form onSubmit={handleSaveEdit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

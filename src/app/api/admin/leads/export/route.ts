@@ -1,13 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { db } from "@/prisma/db";
-
-const VALID_STATUSES = new Set<string>([
-  "NOVO",
-  "EM_NEGOCIACAO",
-  "FECHADO",
-  "CANCELADO",
-]);
+import { extractLeadFilters, filterLeads } from "@/lib/lead-filters";
+import { formatDateBrazilIso } from "@/lib/dates";
 
 function escapeCsvCell(value: string | number | null | undefined): string {
   const str = value === null || value === undefined ? "" : String(value);
@@ -27,25 +22,10 @@ export async function GET(request: NextRequest) {
   }
 
   const { searchParams } = new URL(request.url);
-  const statusParam = searchParams.get("status");
-  const search = searchParams.get("search")?.trim().toLowerCase();
-  const from = searchParams.get("from")?.trim();
-  const to = searchParams.get("to")?.trim();
+  const filters = extractLeadFilters(searchParams);
 
   const allLeads = await db.orm.Lead.orderBy((l) => l.createdAt.desc()).all();
-
-  const leads = allLeads.filter((lead) => {
-    if (statusParam && statusParam !== "ALL" && VALID_STATUSES.has(statusParam)) {
-      if (lead.status !== statusParam) return false;
-    }
-    if (search) {
-      const hay = `${lead.name} ${lead.whatsapp} ${lead.location}`.toLowerCase();
-      if (!hay.includes(search)) return false;
-    }
-    if (from && lead.createdAt < new Date(`${from}T00:00:00.000Z`)) return false;
-    if (to && lead.createdAt > new Date(`${to}T23:59:59.999Z`)) return false;
-    return true;
-  });
+  const leads = filterLeads(allLeads, filters);
 
   const header = [
     "Data Registro",
@@ -56,6 +36,7 @@ export async function GET(request: NextRequest) {
     "Local",
     "Convidados",
     "Pacote",
+    "Observações Cliente",
     "Status",
     "Valor Fechado (R$)",
     "Comissão 5% (R$)",
@@ -65,7 +46,7 @@ export async function GET(request: NextRequest) {
 
   const rows = leads.map((lead) =>
     [
-      escapeCsvCell(lead.createdAt.toISOString().slice(0, 10)),
+      escapeCsvCell(formatDateBrazilIso(lead.createdAt)),
       escapeCsvCell(lead.name),
       escapeCsvCell(lead.whatsapp),
       escapeCsvCell(lead.eventType),
@@ -77,6 +58,7 @@ export async function GET(request: NextRequest) {
           ? "Apenas Drinks (R$ 849,00)"
           : "Drinks + Equipe"
       ),
+      escapeCsvCell(lead.notes),
       escapeCsvCell(lead.status),
       escapeCsvCell(formatCentsDecimal(lead.closedValueCents)),
       escapeCsvCell(formatCentsDecimal(lead.commissionCents)),
@@ -91,7 +73,7 @@ export async function GET(request: NextRequest) {
     status: 200,
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="leads-drink-dos-sonhos-${new Date().toISOString().slice(0, 10)}.csv"`,
+      "Content-Disposition": `attachment; filename="leads-drink-dos-sonhos-${formatDateBrazilIso(new Date())}.csv"`,
     },
   });
 }
