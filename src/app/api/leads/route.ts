@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
     const estimatedValueCents =
       data.packageType === "APENAS_DRINKS" ? 84900 : null;
 
-    const lead = await db.orm.Lead.create({
+    const lead = await db.orm.public.Lead.create({
       id: crypto.randomUUID(),
       name: data.name,
       whatsapp: data.whatsapp,

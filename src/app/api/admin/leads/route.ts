@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const filters = extractLeadFilters(searchParams);
 
-  const allLeads = await db.orm.Lead.orderBy((l) => l.createdAt.desc()).all();
+  const allLeads = await db.orm.public.Lead.orderBy((l) => l.createdAt.desc()).all();
 
   // Calcula possíveis duplicados considerando toda a base (whatsapp + eventDate)
   const pairCounts = new Map<string, number>();

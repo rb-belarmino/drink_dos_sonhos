@@ -15,7 +15,7 @@ export async function PATCH(
 
   try {
     const { id } = await context.params;
-    const existing = await db.orm.Lead.where({ id }).first();
+    const existing = await db.orm.public.Lead.where({ id }).first();
     if (!existing) {
       return NextResponse.json(
         { ok: false, error: "Lead não encontrado." },
@@ -64,7 +64,7 @@ export async function PATCH(
         ? (parsed.data.commissionStatus ?? existing.commissionStatus)
         : "PENDENTE";
 
-    const updated = await db.orm.Lead.where({ id }).update({
+    const updated = await db.orm.public.Lead.where({ id }).update({
       status: nextStatus,
       closedValueCents: nextClosedValueCents,
       commissionCents: nextCommissionCents,
@@ -96,7 +96,7 @@ export async function DELETE(
 
   try {
     const { id } = await context.params;
-    const existing = await db.orm.Lead.where({ id }).first();
+    const existing = await db.orm.public.Lead.where({ id }).first();
     if (!existing) {
       return NextResponse.json(
         { ok: false, error: "Lead não encontrado." },
@@ -104,7 +104,7 @@ export async function DELETE(
       );
     }
 
-    await db.orm.Lead.where({ id }).delete();
+    await db.orm.public.Lead.where({ id }).delete();
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("[DELETE /api/admin/leads/[id]] Erro:", error);
