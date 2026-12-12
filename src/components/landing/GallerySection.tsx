@@ -1,21 +1,21 @@
 const GALLERY_ITEMS = [
   {
-    src: "/images/galeria-1.svg",
+    src: "/images/galeria-1.jpg",
     alt: "Coquetéis de frutas tropicais preparados pela equipe Drink dos Sonhos",
     caption: "Coquetéis de Frutas",
   },
   {
-    src: "/images/galeria-2.svg",
+    src: "/images/galeria-2.jpg",
     alt: "Caipirinha e Caipivodka preparadas na hora",
     caption: "Caipirinha & Caipivodka",
   },
   {
-    src: "/images/galeria-3.svg",
+    src: "/images/galeria-3.jpg",
     alt: "Drinks coloridos em festa na piscina",
     caption: "Pool Party & Eventos",
   },
   {
-    src: "/images/galeria-4.svg",
+    src: "/images/galeria-4.jpg",
     alt: "Drinks personalizados com a identidade do evento",
     caption: "Drinks Personalizados",
   },
@@ -43,6 +43,8 @@ export function GallerySection() {
               <img
                 src={item.src}
                 alt={item.alt}
+                loading="lazy"
+                decoding="async"
                 className="aspect-[4/3] w-full object-cover transition duration-300 group-hover:scale-105"
               />
               <figcaption className="px-4 py-3 text-xs font-semibold text-slate-200">
