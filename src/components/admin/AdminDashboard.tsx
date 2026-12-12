@@ -530,7 +530,7 @@ export function AdminDashboard() {
                   setFromDate(e.target.value);
                   setPage(1);
                 }}
-                className="block w-full min-w-0 max-w-full appearance-none rounded-xl border border-white/15 bg-[#0A0A0D] px-3 py-2 text-left text-sm text-white [color-scheme:dark] [&::-webkit-date-and-time-value]:text-left focus:border-[#FF2E93] focus:outline-none"
+                className="block h-[38px] w-full min-w-0 max-w-full appearance-none rounded-xl border border-white/15 bg-[#0A0A0D] px-3 py-2 text-left text-sm text-white [color-scheme:dark] [&::-webkit-date-and-time-value]:text-left focus:border-[#FF2E93] focus:outline-none"
               />
             </div>
 
@@ -545,7 +545,7 @@ export function AdminDashboard() {
                   setToDate(e.target.value);
                   setPage(1);
                 }}
-                className="block w-full min-w-0 max-w-full appearance-none rounded-xl border border-white/15 bg-[#0A0A0D] px-3 py-2 text-left text-sm text-white [color-scheme:dark] [&::-webkit-date-and-time-value]:text-left focus:border-[#FF2E93] focus:outline-none"
+                className="block h-[38px] w-full min-w-0 max-w-full appearance-none rounded-xl border border-white/15 bg-[#0A0A0D] px-3 py-2 text-left text-sm text-white [color-scheme:dark] [&::-webkit-date-and-time-value]:text-left focus:border-[#FF2E93] focus:outline-none"
               />
             </div>
           </div>
