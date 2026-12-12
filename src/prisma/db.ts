@@ -17,6 +17,4 @@ export const db =
     url: process.env['DATABASE_URL']!,
   });
 
-if (process.env.NODE_ENV !== 'production') {
-  globalForDb.prismaPgDb = db;
-}
+globalForDb.prismaPgDb = db;

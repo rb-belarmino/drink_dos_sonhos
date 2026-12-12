@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { db } from "@/prisma/db";
 import { createLeadSchema } from "@/lib/validation";
 import { buildWhatsAppUrls, PRIMARY_WHATSAPP } from "@/lib/whatsapp";
@@ -62,19 +62,21 @@ export async function POST(request: NextRequest) {
       internalNotes: null,
     });
 
-    // Notificação opcional assíncrona — nunca bloqueia o cliente em caso de falha
-    void notifyPartner({
-      id: lead.id,
-      name: lead.name,
-      whatsapp: lead.whatsapp,
-      eventType: lead.eventType,
-      eventDate: lead.eventDate,
-      location: lead.location,
-      guestCount: lead.guestCount,
-      packageType: lead.packageType,
-      estimatedValueCents: lead.estimatedValueCents,
-      createdAt: lead.createdAt,
-    });
+    // Notificação opcional assíncrona após a resposta — garante execução no serverless da Vercel
+    after(() =>
+      notifyPartner({
+        id: lead.id,
+        name: lead.name,
+        whatsapp: lead.whatsapp,
+        eventType: lead.eventType,
+        eventDate: lead.eventDate,
+        location: lead.location,
+        guestCount: lead.guestCount,
+        packageType: lead.packageType,
+        estimatedValueCents: lead.estimatedValueCents,
+        createdAt: lead.createdAt,
+      })
+    );
 
     const { primaryWhatsappUrl, secondaryWhatsappUrl } = buildWhatsAppUrls({
       name: lead.name,
