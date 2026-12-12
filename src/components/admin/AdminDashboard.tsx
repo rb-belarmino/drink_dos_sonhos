@@ -519,7 +519,7 @@ export function AdminDashboard() {
               </select>
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label className="block text-[11px] font-semibold uppercase text-slate-300 mb-1">
                 De
               </label>
@@ -530,11 +530,11 @@ export function AdminDashboard() {
                   setFromDate(e.target.value);
                   setPage(1);
                 }}
-                className="w-full rounded-xl border border-white/15 bg-[#0A0A0D] px-3 py-2 text-sm text-white focus:border-[#FF2E93] focus:outline-none"
+                className="block w-full min-w-0 max-w-full appearance-none rounded-xl border border-white/15 bg-[#0A0A0D] px-3 py-2 text-left text-sm text-white [color-scheme:dark] [&::-webkit-date-and-time-value]:text-left focus:border-[#FF2E93] focus:outline-none"
               />
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label className="block text-[11px] font-semibold uppercase text-slate-300 mb-1">
                 Até
               </label>
@@ -545,7 +545,7 @@ export function AdminDashboard() {
                   setToDate(e.target.value);
                   setPage(1);
                 }}
-                className="w-full rounded-xl border border-white/15 bg-[#0A0A0D] px-3 py-2 text-sm text-white focus:border-[#FF2E93] focus:outline-none"
+                className="block w-full min-w-0 max-w-full appearance-none rounded-xl border border-white/15 bg-[#0A0A0D] px-3 py-2 text-left text-sm text-white [color-scheme:dark] [&::-webkit-date-and-time-value]:text-left focus:border-[#FF2E93] focus:outline-none"
               />
             </div>
           </div>

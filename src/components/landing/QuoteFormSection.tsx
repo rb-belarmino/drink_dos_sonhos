@@ -333,7 +333,7 @@ export function QuoteFormSection({
                   </select>
                 </div>
 
-                <div>
+                <div className="min-w-0">
                   <label
                     htmlFor={`${formId}-eventDate`}
                     className="flex items-center gap-1.5 text-sm font-medium text-slate-200 mb-1.5"
@@ -349,7 +349,7 @@ export function QuoteFormSection({
                     value={eventDate}
                     onChange={(e) => setEventDate(e.target.value)}
                     aria-invalid={Boolean(fieldErrors.eventDate)}
-                    className="w-full rounded-xl border border-white/15 bg-[#0A0A0D] px-4 py-3 text-sm text-white focus:border-[#FF2E93] focus:outline-none focus:ring-1 focus:ring-[#FF2E93]"
+                    className="block w-full min-w-0 max-w-full appearance-none rounded-xl border border-white/15 bg-[#0A0A0D] px-4 py-3 text-left text-sm text-white [color-scheme:dark] [&::-webkit-date-and-time-value]:text-left focus:border-[#FF2E93] focus:outline-none focus:ring-1 focus:ring-[#FF2E93]"
                   />
                   {fieldErrors.eventDate?.[0] && (
                     <p className="mt-1 text-xs text-rose-400">
